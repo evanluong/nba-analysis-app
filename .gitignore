@@ -1,0 +1,23 @@
+# Env (local settings / secrets)
+.env
+
+# Python
+backend/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Node
+node_modules/
+frontend/dist/
+
+# Data / cache (keep the folder, ignore its contents)
+data/*
+!data/.gitkeep
+
+# OS / editors
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.log
