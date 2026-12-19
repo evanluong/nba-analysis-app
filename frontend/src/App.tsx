@@ -1,122 +1,93 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useEffect, useState } from 'react'
 
-function App() {
-  const [count, setCount] = useState(0)
+type Health = { status: string; cache: string; version: string }
+type BackendState =
+  | { kind: 'loading' }
+  | { kind: 'ok'; data: Health }
+  | { kind: 'error' }
+
+function BackendStatus() {
+  const [state, setState] = useState<BackendState>({ kind: 'loading' })
+
+  useEffect(() => {
+    fetch('/api/health')
+      .then((res) => (res.ok ? res.json() : Promise.reject(res.status)))
+      .then((data: Health) => setState({ kind: 'ok', data }))
+      .catch(() => setState({ kind: 'error' }))
+  }, [])
+
+  const dot =
+    state.kind === 'ok'
+      ? 'bg-emerald-400'
+      : state.kind === 'error'
+        ? 'bg-rose-500'
+        : 'bg-slate-500 animate-pulse'
+
+  const label =
+    state.kind === 'ok'
+      ? `Backend online · v${state.data.version} · cache ${state.data.cache}`
+      : state.kind === 'error'
+        ? 'Backend unreachable. Is the API running?'
+        : 'Checking backend…'
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+    <div className="inline-flex items-center gap-2 rounded-full border border-court-700 bg-court-900 px-3 py-1 text-xs text-slate-400">
+      <span className={`h-2 w-2 rounded-full ${dot}`} />
+      {label}
+    </div>
   )
 }
 
-export default App
+const upcoming = [
+  {
+    title: 'Player predictions',
+    body: 'Projected points, rebounds, assists and more for every player in tonight’s games.',
+  },
+  {
+    title: 'Why, not just what',
+    body: 'Each projection comes with the factors behind it: matchup, form, minutes, rest.',
+  },
+  {
+    title: 'Cached & fast',
+    body: 'Stats are pulled once and cached locally in SQLite.',
+  },
+]
+
+export default function App() {
+  return (
+    <div className="flex min-h-screen flex-col">
+      <header className="border-b border-court-800">
+        <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
+          <span className="font-semibold tracking-tight text-slate-100">
+            NBA <span className="text-accent-400">Stat</span> Analysis
+          </span>
+          <BackendStatus />
+        </div>
+      </header>
+
+      <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-20">
+        <h1 className="text-4xl font-bold tracking-tight text-slate-50 sm:text-5xl">
+          NBA Stat Analysis
+        </h1>
+        <p className="mt-4 max-w-2xl text-lg text-slate-400">
+          Game-by-game stat predictions for every NBA player, with the reasoning behind each one.
+        </p>
+
+        <div className="mt-14 grid gap-4 sm:grid-cols-3">
+          {upcoming.map((item) => (
+            <div key={item.title} className="rounded-xl border border-court-800 bg-court-900 p-5">
+              <h2 className="text-sm font-semibold text-slate-100">{item.title}</h2>
+              <p className="mt-2 text-sm leading-relaxed text-slate-400">{item.body}</p>
+            </div>
+          ))}
+        </div>
+
+        <p className="mt-10 text-xs uppercase tracking-widest text-slate-600">Coming soon</p>
+      </main>
+
+      <footer className="border-t border-court-800 py-6 text-center text-xs text-slate-600">
+        Placeholder build · Section 1
+      </footer>
+    </div>
+  )
+}
