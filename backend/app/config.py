@@ -28,5 +28,10 @@ class Settings:
         if o.strip()
     ]
 
+    # stats.nba.com (via nba_api)
+    nba_api_timeout_seconds: float = float(os.getenv("NBA_API_TIMEOUT_SECONDS", "30"))
+    nba_api_min_delay_seconds: float = float(os.getenv("NBA_API_MIN_DELAY_SECONDS", "0.6"))
+    nba_api_max_retries: int = int(os.getenv("NBA_API_MAX_RETRIES", "3"))
+
 
 settings = Settings()
