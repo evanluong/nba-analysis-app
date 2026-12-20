@@ -38,7 +38,7 @@ nba-analysis-app/
 
 ## Prerequisites
 
-- Python 3.9+
+- Python 3.12+
 - Node.js 20.19+ and npm
 
 ## Getting started
